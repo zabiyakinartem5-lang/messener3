@@ -756,7 +756,7 @@ function GiftVault({ userId }) {
   return <div className="gift-vault liquid-glass">
     <div className="backpack-hero glass-panel">
       <div className="backpack-icon">🎒</div>
-      <div><b>Gift Backpack</b><small>Your personal collection · {gifts?.length||0} gifts</small></div>
+      <div><b>{tr('Gift Backpack','Рюкзак подарков')}</b><small>{tr('Your personal collection','Твоя коллекция')} · {gifts?.length||0} {tr('gifts','подарков')}</small></div>
       <div className="backpack-count"><strong>{(gifts||[]).filter(g=>!g.hidden).length}</strong><small>visible</small></div>
     </div>
     <div className="backpack-stats"><span>♥ {(gifts||[]).filter(g=>g.favorite).length} favorites</span><span>✦ {rarityCount} top rarity</span><span>🏷 {listings.length} on market</span></div>
@@ -844,23 +844,23 @@ function GiftsPage({ back }) {
   const [err, setErr] = useState('');
   const canClaim = Date.now() >= me.lastDaily + 86400000;
   async function claim() {
-    try { setMe(await api('POST', '/stars/daily')); toast('+' + me.dailyBonus + ' Stars'); } catch (x) { setErr(x.message); }
+    try { setMe(await api('POST', '/stars/daily')); toast('+' + me.dailyBonus + ' '+tr('Stars','звёзд')); } catch (x) { setErr(x.message); }
   }
   return (
     <>
-      <Header title="Gift Backpack" onBack={back} />
+      <Header title={tr('Gift Backpack','Рюкзак подарков')} onBack={back} />
       <div className="s-body">
         <div className="wallet">
-          <div><small>Balance</small><b>⭐ {me.stars}</b></div>
-          <button className="primary small" onClick={claim} disabled={!canClaim}>{canClaim ? 'Claim daily +' + me.dailyBonus : 'Daily claimed'}</button>
+          <div><small>{tr('Balance','Баланс')}</small><b>⭐ {me.stars}</b></div>
+          <button className="primary small" onClick={claim} disabled={!canClaim}>{canClaim ? tr('Claim daily +','Получить ежедневно +') + me.dailyBonus : tr('Daily claimed','Бонус получен')}</button>
         </div>
         {err && <div className="error small" role="alert">{err}</div>}
         <LevelBar me={me} />
         <button className="prem-banner" onClick={() => back('premium')}>{me.premiumUntil > Date.now() ? '✨ Premium active' : '✨ Get Premium'}<small>daily ×2 · −10% gifts · 5 pins</small></button>
         <p className="muted">Send gifts with the 🎁 button in any private chat, or buy one for yourself. Limited gifts can be upgraded into unique collectibles and transferred.</p>
-        <button className="primary" onClick={() => setModal({ t: 'shop', self: true })}>🎁 Buy a gift for myself</button>
+        <button className="primary" onClick={() => setModal({ t: 'shop', self: true })}>{'🎁 '+tr('Buy a gift for myself','Купить подарок себе')}</button>
         <button className="upgrade-studio-launch" onClick={() => back('upgrade-studio')}><span>✨</span><b>Open Gift Upgrade Studio</b><small>Rarity rolls · unique collectibles · collection</small><i>→</i></button>
-        <h4>My backpack</h4>
+        <h4>{tr('My backpack','Мой рюкзак')}</h4>
         <GiftVault userId={me.id} />
       </div>
     </>
@@ -907,7 +907,7 @@ export function SettingsPanel() {
                   <option value="en">English</option><option value="ru">Русский</option>
                 </select>
                 <div className="quick-preferences-head"><span>{tr('Quick controls','Быстрые настройки')}</span><small>{tr('On this device','На этом устройстве')}</small></div>
-                <Toggle label="Message sounds" hint="Play a short sound for new messages" checked={settings.sound} onChange={(sound) => updateSettings({ sound })} />
+                <Toggle label={tr('Message sounds','Звуки сообщений')} hint={tr('Play a short sound for new messages','Звук при новых сообщениях')} checked={settings.sound} onChange={(sound) => updateSettings({ sound })} />
                 <div className="quick-preferences-links">
                   <button onClick={() => setPage('notifications')}>🔔 {tr('Notification settings','Уведомления')} <span>→</span></button>
                   <button onClick={() => setPage('privacy')}>🔒 {tr('Privacy controls','Конфиденциальность')} <span>→</span></button>
