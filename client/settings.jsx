@@ -690,14 +690,19 @@ function GiftVault({ userId }) {
   const { me, setMe, setModal, toast } = useApp();
   const [gifts,setGifts]=useState(null);
   const [listings,setListings]=useState([]);
+  const [loadError,setLoadError]=useState('');
+  const [loading,setLoading]=useState(false);
   const [filter,setFilter]=useState('all');
   const [busy,setBusy]=useState({});
-  const [expanded,setExpanded]=useState({});
   async function load(){
+    setLoading(true);setLoadError('');
     try{
-      const [owned,market]=await Promise.all([api('GET',`/users/${userId}/gifts`),api('GET','/market?mine=1')]);
-      setGifts(owned);setListings(market);
-    }catch{setGifts([]);}
+      const owned=await api('GET',`/users/${userId}/gifts`);
+      setGifts(Array.isArray(owned)?owned:[]);
+      try { const market=await api('GET','/market?mine=1'); setListings(Array.isArray(market)?market:[]); }
+      catch { setListings([]); }
+    }catch(e){setLoadError(e.message||'Не удалось загрузить подарки');}
+    finally {setLoading(false);}
   }
   useEffect(()=>{
     load();
@@ -707,9 +712,6 @@ function GiftVault({ userId }) {
   },[userId]);
   const listingByGift=new Map(listings.map(x=>[x.gift.id,x]));
   const list=(gifts||[]).filter(g=>filter==='favorites'?g.favorite:filter==='hidden'?g.hidden:filter==='market'?listingByGift.has(g.id):!g.hidden);
-  const grouped=new Map();
-  list.forEach(g=>{const key=g.type.slug||g.type.id; if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(g);});
-  const setGroups=[...grouped.entries()].filter(([,items])=>items.length>=4);
   function renderGift(g){
     const listing=listingByGift.get(g.id);const rarity=giftRarity(g);
     return <div className="gift-vault-item backpack-item" key={g.id}>
