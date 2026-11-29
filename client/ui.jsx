@@ -97,13 +97,11 @@ export function SpinCard({ gift, reveal }) {
   const sp = useSpin({ auto: t.model3d ? 0.5 : 0.35, tilt: true });
   const up = gift.upgraded && gift.attrs;
   const norm = ((sp.y % 360) + 360) % 360;
-  const back = !t.model3d && norm > 90 && norm < 270;
+  const back = norm > 90 && norm < 270;
   return (
     <div className={'spin-wrap' + (reveal ? ' reveal' : '')}>
       <div className="spin-stage" tabIndex={0} role="img" aria-label={`${t.name}, drag to rotate`} {...sp.h}>
-        {t.model3d ? (
-          <GiftCard gift={gift} big reveal={reveal} spin={{ ry: sp.y, rx: sp.x }} />
-        ) : (
+        {(
           <div className="spin-card" style={{ transform: `rotateX(${sp.x}deg) rotateY(${sp.y}deg)` }}>
             <div className="spin-face front"><GiftCard gift={gift} big reveal={reveal} /></div>
             <div className="spin-face back" aria-hidden={!back}>
@@ -162,7 +160,7 @@ export function GiftCard({ gift, big, reveal, spin }) {
           ))}
         </div>
         <i className="shine" aria-hidden="true" />
-        {t.model3d ? <Model3D emoji={gift.attrs.model.emoji || t.emoji} layers={big ? 14 : 6} gap={big ? 4 : 3} ry={spin?.ry} rx={spin?.rx} /> : <div className="gift-emoji">{gift.attrs.model.emoji || t.emoji}</div>}
+        <div className="gift-emoji">{gift.attrs.model.emoji || t.emoji}</div>
         <div className="gift-name">{t.name}</div>
         <div className="gift-sub">{gift.attrs.model.name} · #{gift.collectibleNo}</div>
       </div>
@@ -170,7 +168,7 @@ export function GiftCard({ gift, big, reveal, spin }) {
   }
   return (
     <div className={'gift-card' + (big ? ' big' : '')} style={{ background: `linear-gradient(160deg, #18181d, #050507 72%)` }}>
-      {t.model3d ? <Model3D emoji={t.emoji} layers={big ? 14 : 6} gap={big ? 4 : 3} ry={spin?.ry} rx={spin?.rx} /> : <div className="gift-emoji">{t.emoji}</div>}
+      <div className="gift-emoji">{t.emoji}</div>
       <div className="gift-name">{t.name}</div>
       {t.limited && gift.serial && <div className="gift-sub">#{gift.serial} of {t.supply}</div>}
     </div>
