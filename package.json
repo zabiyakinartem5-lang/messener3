@@ -1,5 +1,5 @@
 {
-  "name": "messenger",
+  "name": "blackmsg",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -23,8 +23,8 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "com.messenger.desktop",
-    "productName": "Messenger",
+    "appId": "com.blackmsg.desktop",
+    "productName": "BlackMsg",
     "directories": {
       "output": "dist-desktop"
     },
@@ -36,7 +36,7 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "Messenger-Setup-${version}.${ext}"
+      "artifactName": "BlackMsg-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
