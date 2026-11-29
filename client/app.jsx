@@ -57,18 +57,18 @@ function Auth({ onAuth }) {
         <div className="logo">
           <svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><rect width="64" height="64" rx="18" fill="var(--accent, #3390ec)" /><path d="M17 44V22l15 15 15-15v22" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </div>
-        <h1>{mode === 'login' ? 'Sign in to ' + appName : 'Create your account'}</h1>
-        <p className="muted">{mode === 'login' ? 'Enter your username and password.' : 'Pick a username so friends can find you.'}</p>
-        <label>Username<input autoFocus value={f.username} onChange={set('username')} autoComplete="username" placeholder="e.g. alex_91" /></label>
-        {mode === 'register' && <label>Display name<input value={f.displayName} onChange={set('displayName')} placeholder="Alex" /></label>}
+        <h1>{mode === 'login' ? tr('Sign in to ','Войти в ') + appName : tr('Create your account','Создать аккаунт')}</h1>
+        <p className="muted">{mode === 'login' ? tr('Enter your username and password.','Введите логин и пароль.') : tr('Pick a username so friends can find you.','Выберите имя пользователя, чтобы друзья могли вас найти.')}</p>
+        <label>{tr('Username','Имя пользователя')}<input autoFocus value={f.username} onChange={set('username')} autoComplete="username" placeholder="e.g. alex_91" /></label>
+        {mode === 'register' && <label>{tr('Display name','Отображаемое имя')}<input value={f.displayName} onChange={set('displayName')} placeholder="Alex" /></label>}
         {mode === 'register' && regMode === 'invite' && <label>Invite code<input value={f.inviteCode} onChange={set('inviteCode')} autoComplete="off" placeholder="From the administrator" /></label>}
-        <label>Password<input type="password" value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'register' ? 'At least 8 characters' : ''} /></label>
+        <label>{tr('Password','Пароль')}<input type="password" value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'register' ? 'At least 8 characters' : ''} /></label>
         {maintenance && <div className="maint-banner" role="status">🛠 {maintenance}</div>}
         {err && <div className="error" role="alert">{err}</div>}
-        <button className="primary" disabled={busy || !f.username || !f.password}>{busy ? '…' : mode === 'login' ? 'Sign in' : 'Sign up'}</button>
+        <button className="primary" disabled={busy || !f.username || !f.password}>{busy ? '…' : mode === 'login' ? tr('Sign in','Войти') : tr('Sign up','Зарегистрироваться')}</button>
         {mode === 'login' && regMode === 'closed' ? <small className="muted">Registration is closed</small> : (
           <button type="button" className="link" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setErr(''); }}>
-            {mode === 'login' ? 'Create an account' : 'I already have an account'}
+            {mode === 'login' ? tr('Create an account','Создать аккаунт') : tr('I already have an account','У меня уже есть аккаунт')}
           </button>
         )}
       </form>
