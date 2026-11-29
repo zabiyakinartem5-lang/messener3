@@ -20,7 +20,7 @@ const MAX_TEXT = 4000;
 const getSetting = (k, d) => db.prepare('SELECT value FROM settings WHERE key=?').get(k)?.value ?? d;
 const setSetting = (k, v) => db.prepare('INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(k, String(v));
 const REG_MODES = ['open', 'invite', 'closed'];
-const APP_NAME = (process.env.APP_NAME || 'Messenger').slice(0, 30);
+const APP_NAME = (process.env.APP_NAME || 'BlackMsg').slice(0, 30);
 const isPremium = (u) => !!u && u.premium_until > Date.now();
 const premiumPrice = () => Math.max(1, Number(getSetting('premium_price', PREMIUM.defaultPrice)) || PREMIUM.defaultPrice);
 const giftPriceFor = (u, base) => (isPremium(u) ? Math.ceil(base * (100 - PREMIUM.discountPct) / 100) : base);
