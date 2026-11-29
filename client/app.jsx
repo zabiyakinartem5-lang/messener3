@@ -465,32 +465,32 @@ function Composer({ chat, replyTo, editing, onCancel, onSend, onTyping }) {
   }
 
   if (!chat.canPost) {
-    return <div className="composer readonly">{chat.type === 'channel' ? 'Only admins can post in this channel' : ''}</div>;
+    return <div className="composer readonly">{chat.type === 'channel' ? tr('Only admins can post in this channel','Только администраторы могут писать в этом канале') : ''}</div>;
   }
   return (
     <div className="composer-wrap">
       {(replyTo || editing) && (
         <div className="ctx-bar">
-          <div><b>{editing ? 'Editing message' : 'Reply to ' + replyTo.sender.displayName}</b><span>{preview(editing || replyTo)}</span></div>
+          <div><b>{editing ? tr('Editing message','Редактирование сообщения') : tr('Reply to','Ответ пользователю') + ' ' + replyTo.sender.displayName}</b><span>{preview(editing || replyTo)}</span></div>
           <button className="icon-btn" onClick={onCancel} aria-label="Cancel">✕</button>
         </div>
       )}
       {err && <div className="error small" role="alert">{err}</div>}
-      {!editing && <div className="secret-compose"><label>⏳ Auto-delete <select value={expireHours} onChange={e=>setExpireHours(Number(e.target.value))}><option value={0}>Off</option><option value={1}>1 hour</option><option value={24}>24 hours</option><option value={168}>7 days</option></select></label><label><input type="checkbox" checked={noForward} onChange={e=>setNoForward(e.target.checked)}/> 🔒 Restrict copying</label></div>}
+      {!editing && <div className="secret-compose"><label>⏳ {tr('Auto-delete','Автоудаление')} <select value={expireHours} onChange={e=>setExpireHours(Number(e.target.value))}><option value={0}>{tr('Off','Выкл.')}</option><option value={1}>{tr('1 hour','1 час')}</option><option value={24}>{tr('24 hours','24 часа')}</option><option value={168}>{tr('7 days','7 дней')}</option></select></label><label><input type="checkbox" checked={noForward} onChange={e=>setNoForward(e.target.checked)}/> 🔒 {tr('Restrict copying','Запретить копирование')}</label></div>}
       <div className="composer">
         {rec ? (
           <>
             <span className="rec-dot" /> <span className="rec-time">Recording {Math.floor(recSecs / 60)}:{String(recSecs % 60).padStart(2, '0')}</span>
             <span className="grow" />
             <button className="icon-btn" onClick={() => stopRec(false)} aria-label="Cancel recording">🗑</button>
-            <button className="send" onClick={() => stopRec(true)} aria-label="Send voice message">➤</button>
+            <button className="send" onClick={() => stopRec(true)} aria-label={tr('Send voice message','Отправить голосовое сообщение')}>➤</button>
           </>
         ) : (
           <>
-            {!editing && <button className="icon-btn" onClick={() => fileIn.current.click()} aria-label="Attach file" disabled={busy}>📎</button>}
+            {!editing && <button className="icon-btn" onClick={() => fileIn.current.click()} aria-label={tr('Attach file','Прикрепить файл')} disabled={busy}>📎</button>}
             <input ref={fileIn} type="file" hidden onChange={pick} />
-            {!editing && <button className="icon-btn" onClick={() => setModal({ t: 'poll-create', chatId: chat.id })} aria-label="Create poll" title="Create poll">📊</button>}
-            {!editing && <button className="icon-btn" onClick={() => setStickers(v=>!v)} aria-label="Stickers" aria-expanded={stickers}>🧸</button>}
+            {!editing && <button className="icon-btn" onClick={() => setModal({ t: 'poll-create', chatId: chat.id })} aria-label={tr('Create poll','Создать опрос')} title={tr('Create poll','Создать опрос')}>📊</button>}
+            {!editing && <button className="icon-btn" onClick={() => setStickers(v=>!v)} aria-label={tr('Stickers','Стикеры')} aria-expanded={stickers}>🧸</button>}
             <button className="icon-btn" data-emoji-toggle onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji}>😊</button>
             {stickers && <div className="sticker-tray" role="group" aria-label="Sticker pack">
               {['🐱','🐼','🦊','🐸','🐻','🐰','🦄','👻','🤖','💖','🔥','✨','🎉','🥳','🌈','🚀'].map(e=><button key={e} onClick={async()=>{setStickers(false);await onSend({text:e});}}>{e}</button>)}
@@ -503,14 +503,14 @@ function Composer({ chat, replyTo, editing, onCancel, onSend, onTyping }) {
               }} />
             )}
             <textarea
-              ref={ta} rows={1} value={text} placeholder={chat.peer?.isBot ? 'Ask the assistant anything (/new = fresh chat)' : 'Message'} aria-label="Message"
+              ref={ta} rows={1} value={text} placeholder={chat.peer?.isBot ? tr('Ask the assistant anything (/new = fresh chat)','Спросите помощника (/new = новый чат)') : tr('Message','Сообщение')} aria-label={tr('Message','Сообщение')}
               onChange={(e) => { changeText(e.target.value); onTyping(); }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
                 if (e.key === 'Escape' && (replyTo || editing)) onCancel();
               }}
             />
-            {chat.type === 'private' && !chat.peer?.isBot && !editing && <button className="icon-btn" onClick={() => setModal({ t: 'shop', chatId: chat.id })} aria-label="Send a gift">🎁</button>}
+            {chat.type === 'private' && !chat.peer?.isBot && !editing && <button className="icon-btn" onClick={() => setModal({ t: 'shop', chatId: chat.id })} aria-label={tr('Send a gift','Отправить подарок')}>🎁</button>}
             {text.trim() ? (
               <button className="send" onClick={send} disabled={busy} aria-label="Send">➤</button>
             ) : !editing ? (
