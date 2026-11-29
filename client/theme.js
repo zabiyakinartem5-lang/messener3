@@ -95,6 +95,11 @@ export function clearCustomWallpaper() {
   try { localStorage.removeItem(WP_KEY); } catch { /* ignore */ }
 }
 
+export function tr(english, russian) {
+  try { return JSON.parse(localStorage.getItem('settings') || '{}').language === 'ru' ? russian : english; }
+  catch { return english; }
+}
+
 export function saveSettings(s) {
   try { localStorage.setItem('settings', JSON.stringify(s)); } catch { /* storage blocked */ }
 }
