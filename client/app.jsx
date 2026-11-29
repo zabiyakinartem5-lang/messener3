@@ -27,6 +27,7 @@ const chatColor = (c) => (c.peer ? c.peer.color : c.id);
 function Auth({ onAuth }) {
   const { appName, regMode, maintenance } = useAppConfig();
   const [mode, setMode] = useState('login');
+  const [language,setLanguage] = useState(() => loadSettings().language || 'en');
   const [f, setF] = useState({ username: '', displayName: '', password: '', inviteCode: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -54,6 +55,11 @@ function Auth({ onAuth }) {
         </ul>
       </aside>
       <form className="auth-card" onSubmit={submit}>
+        <label className="auth-language">{tr('Language','Язык')}
+          <select value={language} onChange={e=>{const v=e.target.value;setLanguage(v);saveSettings({...loadSettings(),language:v});}}>
+            <option value="en">English</option><option value="ru">Русский</option>
+          </select>
+        </label>
         <div className="logo">
           <svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><rect width="64" height="64" rx="18" fill="var(--accent, #3390ec)" /><path d="M17 44V22l15 15 15-15v22" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </div>
