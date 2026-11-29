@@ -12,7 +12,7 @@ import { AudioMessage, MiniPlayer, TrackRow } from './audio.jsx';
 import { Markdown } from './md.jsx';
 import { coverStyle } from './cover.js';
 import { AdminPanel } from './admin.jsx';
-import { loadSettings, saveSettings, applySettings } from './theme.js';
+import { loadSettings, saveSettings, applySettings, tr } from './theme.js';
 
 // product name comes from the server (APP_NAME), so the app can carry your own branding
 const APP = { name: document.title || 'Messenger' };
@@ -182,22 +182,23 @@ function Sidebar() {
                   <span><b>{me.displayName}</b><small>@{me.username}</small></span>
                 </button>
                 <button onClick={() => { setMenu(false); setModal({ t: 'user', id: me.id }); }}>👤 My profile</button>
-                <button onClick={() => { setMenu(false); setModal({ t: 'new', kind: 'group' }); }}>👥 New group</button>
-                <button onClick={() => { setMenu(false); setModal({ t: 'new', kind: 'channel' }); }}>📢 New channel</button>
-                <button onClick={() => { setMenu(false); openSettings('contacts'); }}>👥 Contacts</button>
-                <button onClick={() => { setMenu(false); openSettings('market'); }}>🛍 Gift Market</button>
+                <button onClick={() => { setMenu(false); setModal({ t: 'new', kind: 'group' }); }}>{'👥 '+tr('New group','Новая группа')}</button>
+                <button onClick={() => { setMenu(false); setModal({ t: 'new', kind: 'channel' }); }}>{'📢 '+tr('New channel','Новый канал')}</button>
+                <button onClick={() => { setMenu(false); openSettings('contacts'); }}>{'👥 '+tr('Contacts','Контакты')}</button>
+                <button onClick={() => { setMenu(false); openSettings('gifts'); }}>🎒 Gift Backpack</button>
+                <button onClick={() => { setMenu(false); openSettings('market'); }}>{'🛍 '+tr('Gift Market','Маркет подарков')}</button>
                 <button onClick={() => { setMenu(false); openSettings('rewards'); }}>🎡 Rewards</button>
                 {me.isAdmin && <button onClick={() => { setMenu(false); setModal({ t: 'admin' }); }}>🛡 Admin panel</button>}
                 <button onClick={() => { setMenu(false); setModal({t:'privacy'}); }}>🛡 Privacy</button>
                 <button onClick={() => { setMenu(false); setModal({t:'devices'}); }}>💻 Devices</button>
                 <button onClick={() => { setMenu(false); setModal({t:'qr-profile'}); }}>▦ Share profile QR</button>
                 <button onClick={() => { const on=settings.quietUntil>Date.now(); updateSettings({quietUntil:on?0:Date.now()+8*3600000});setMenu(false);toast(on?'Quiet mode off':'Quiet mode on for 8 hours'); }}>🌙 {settings.quietUntil>Date.now()?'Turn off quiet mode':'Quiet mode · 8 hours'}</button>
-                <button onClick={() => { setMenu(false); openSettings('main'); }}>⚙️ Settings</button>
+                <button onClick={() => { setMenu(false); openSettings('main'); }}>{'⚙️ '+tr('Settings','Настройки')}</button>
               </div>
             </>
           )}
         </div>
-        <input className="search" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
+        <input className="search" placeholder={tr('Search','Поиск')} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
         <button className={'ghost-btn' + (me.ghost ? ' on' : '')} onClick={toggleGhost} aria-pressed={!!me.ghost} aria-label="Ghost mode" title={me.ghost ? 'Ghost mode is on: you are invisible' : 'Turn on ghost mode'}>👻</button>
         <button className="stars-pill" onClick={() => openSettings('gifts')} title="Your Stars balance">⭐ {me.stars}</button>
       </div>
@@ -627,12 +628,12 @@ function GiftShop({ chatId, self, modal = {} }) {
   const [busy, setBusy] = useState(false);
   const [tier, setTier] = useState('all');
   const [sort, setSort] = useState('tier');
-  useEffect(() => { api('GET', '/gifts/catalog').then(setCat); }, []);
+  useEffect(() => { api('GET', '/gifts/catalog').then(setCat).catch((e) => setErr(e.message)); }, []);
   async function buy() {
     setBusy(true); setErr('');
     try {
       const r = self ? await api('POST', '/gifts/self', { typeId: sel.id }) : await api('POST', '/gifts/send', { chatId, typeId: sel.id, text: note });
-      setMe({ ...me, stars: r.stars });
+      setMe((current) => ({ ...current, stars: r.stars }));
       if (self) { mergeGift(r.gift); window.dispatchEvent(new Event('gift-collection-updated')); } else mergeMessage(r.message);
       burst([sel.emoji, '✨', '⭐', '🎉']);
       toast(self ? `${sel.name} added to your collection` : `Sent ${sel.name} to ${chat.title}`);
@@ -641,12 +642,14 @@ function GiftShop({ chatId, self, modal = {} }) {
   }
   const setApiCatalog = () => api('GET', '/gifts/catalog').then(setCat);
   // Keep the full catalog; hide only the explicitly marked 3D gifts.
-  const visibleCatalog = cat.filter((g) => !g.model3d);
+  const visibleCatalog = cat;
   const shown = visibleCatalog.filter((g) => tier === 'all' || g.rarity === tier).sort((a, b) =>
-    sort === 'cheap' ? a.price - b.price : sort === 'rich' ? b.price - a.price : (TIER_ORDER.indexOf(a.rarity) - TIER_ORDER.indexOf(b.rarity)) || a.price - b.price);
+    sort === 'cheap' ? a.yourPrice - b.yourPrice : sort === 'rich' ? b.yourPrice - a.yourPrice : (TIER_ORDER.indexOf(a.rarity) - TIER_ORDER.indexOf(b.rarity)) || a.yourPrice - b.yourPrice);
   return (
     <Modal title={self ? 'Buy a gift for yourself' : 'Send a gift to ' + (chat?.title || '')} onClose={() => setModal(null)} wide>
-      <div className="balance">Your balance: <b>⭐ {me.stars}</b></div>
+      <div className="balance">{tr('Your balance:','Ваш баланс:')} <b>⭐ {me.stars}</b></div>
+      {err && !sel && <div className="error small" role="alert">{err} <button className="link" onClick={() => api('GET','/gifts/catalog').then(setCat).catch(e=>setErr(e.message))}>{tr('Retry','Повторить')}</button></div>}
+      {!cat.length && !err && <div className="muted">{tr('Loading gifts…','Загружаем подарки…')}</div>}
       <div className="tier-chips" role="tablist" aria-label="Rarity">
         {['all', ...TIER_ORDER].map((t) => (
           <button key={t} role="tab" aria-selected={tier === t} className={'tier-chip tier-' + t + (tier === t ? ' on' : '')} onClick={() => setTier(t)}>
@@ -964,6 +967,11 @@ function App() {
     setSettings((s) => { const next = { ...s, ...patch }; saveSettings(next); return next; });
   }, []);
   // apply theme / accent / wallpaper / motion; follow the OS when theme = system
+  useEffect(() => {
+    document.documentElement.lang = settings.language === 'ru' ? 'ru' : 'en';
+    document.title = 'BlackMsg';
+  }, [settings.language]);
+
   useEffect(() => {
     applySettings(settings);
     if (settings.theme !== 'system' || !window.matchMedia) return;
