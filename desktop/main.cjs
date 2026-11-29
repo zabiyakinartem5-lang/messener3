@@ -16,7 +16,7 @@ let win;
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 850, minHeight: 600,
-    title: 'Messenger',
+    title: 'BlackMsg',
     backgroundColor: '#111827',
     autoHideMenuBar: true,
     webPreferences: {
@@ -33,7 +33,7 @@ function createWindow() {
     if (url.startsWith('https://') || url.startsWith('http://')) shell.openExternal(url);
     return { action: 'deny' };
   });
-  win.on('page-title-updated', (event) => { event.preventDefault(); win.setTitle('Messenger'); });
+  win.on('page-title-updated', (event) => { event.preventDefault(); win.setTitle('BlackMsg'); });
 }
 ipcMain.handle('messenger:save-server', (_event, raw) => {
   let parsed;
