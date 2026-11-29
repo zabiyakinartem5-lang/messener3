@@ -701,10 +701,10 @@ function GiftVault({ userId }) {
     setLoadError('');
     try {
       const owned = await api('GET', `/users/${userId}/gifts`);
-      setGifts(Array.isArray(owned) ? owned.filter(g => g && g.id && g.type) : []);
+      setGifts(Array.isArray(owned?.data) ? owned.data.filter(g => g && g.id && g.type) : []);
       try {
         const market = await api('GET', '/market?mine=1');
-        setListings(Array.isArray(market) ? market : []);
+        setListings(Array.isArray(market?.data) ? market.data : []);
       } catch {
         setListings([]);
       }
@@ -755,7 +755,9 @@ function GiftVault({ userId }) {
   async function change(g, patch) {
     setBusy(v => ({ ...v, [g.id]: true }));
     try {
-      const updated = await api('PATCH', `/gifts/${g.id}/collection`, patch);
+      const response = await api('PATCH', `/gifts/${g.id}/collection`, patch);
+      const updated = response?.data;
+      if (!updated?.id) throw new Error('Сервер вернул некорректный ответ. Обнови рюкзак.');
       setGifts(old => (old || []).map(x => x.id === g.id ? updated : x));
     } catch (e) {
       toast(e.message);
@@ -807,7 +809,9 @@ function GiftVault({ userId }) {
     if (!confirm(`Sell ${g.type.name} to the system for ⭐ ${price}? This cannot be undone.`)) return;
     setBusy(v => ({ ...v, [g.id]: true }));
     try {
-      const result = await api('POST', `/gifts/${g.id}/sell`);
+      const response = await api('POST', `/gifts/${g.id}/sell`);
+      const result = response?.data;
+      if (!result || !Number.isFinite(Number(result.stars))) throw new Error('Не удалось подтвердить продажу. Обнови рюкзак.');
       setMe(current => ({ ...current, stars: result.stars }));
       setGifts(old => (old || []).filter(x => x.id !== g.id));
       toast(`Sold for ⭐ ${result.soldPrice}`);
@@ -972,19 +976,13 @@ export function SettingsPanel() {
                   {me.bio && <div className="s-bio">{me.bio}</div>}
                 </div>
               </button>
-              <section className="quick-preferences">
-                <div className="quick-preferences-head"><span>{tr('Interface language','Язык интерфейса')}</span></div>
+    </section>
+              <div className="language-setting s-toggle">
+                <div><b>{tr('Interface language','Язык интерфейса')}</b><small className="muted">{tr('Choose the app language','Выбери язык приложения')}</small></div>
                 <select aria-label="Interface language" value={settings.language || 'en'} onChange={e => updateSettings({ language: e.target.value })}>
                   <option value="en">English</option><option value="ru">Русский</option>
                 </select>
-                <div className="quick-preferences-head"><span>{tr('Quick controls','Быстрые настройки')}</span><small>{tr('On this device','На этом устройстве')}</small></div>
-                <Toggle label={tr('Message sounds','Звуки сообщений')} hint={tr('Play a short sound for new messages','Звук при новых сообщениях')} checked={settings.sound} onChange={(sound) => updateSettings({ sound })} />
-                <div className="quick-preferences-links">
-                  <button onClick={() => setPage('notifications')}>🔔 {tr('Notification settings','Уведомления')} <span>→</span></button>
-                  <button onClick={() => setPage('privacy')}>🔒 {tr('Privacy controls','Конфиденциальность')} <span>→</span></button>
-                  <button onClick={() => setPage('appearance')}>🎨 {tr('Personalize appearance','Оформление')} <span>→</span></button>
-                </div>
-              </section>
+              </div>
               <div className="s-list">
                 <Row icon="👤" label={tr('My Account','Мой аккаунт')} onClick={() => setPage('account')} />
                 <Row icon="🤖" label={tr('Assistant','Помощник')} onClick={() => setPage('ai')} />
