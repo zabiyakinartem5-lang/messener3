@@ -883,6 +883,7 @@ export function SettingsPanel() {
         {page === 'privacy' && <PrivacyPage back={back} />}
         {page === 'contacts' && <ContactsPage back={back} />}
         {page === 'market' && <MarketPage back={(p) => (typeof p === 'string' ? setPage(p) : back())} />}
+        {page === 'gifts' && <GiftsPage back={(p) => (typeof p === 'string' ? setPage(p) : back())} />}
                 {page === 'upgrade-studio' && <GiftUpgradeStudio back={back} />}
         {page === 'premium' && <PremiumPage back={back} />}
         {page === 'rewards' && <RewardsPage back={back} />}
@@ -901,6 +902,10 @@ export function SettingsPanel() {
                 </div>
               </button>
               <section className="quick-preferences">
+                <div className="quick-preferences-head"><span>Language / Язык</span><small>Interface</small></div>
+                <select aria-label="Interface language" value={settings.language || 'en'} onChange={e => updateSettings({ language: e.target.value })}>
+                  <option value="en">English</option><option value="ru">Русский</option>
+                </select>
                 <div className="quick-preferences-head"><span>Quick controls</span><small>On this device</small></div>
                 <Toggle label="Message sounds" hint="Play a short sound for new messages" checked={settings.sound} onChange={(sound) => updateSettings({ sound })} />
                 <div className="quick-preferences-links">
@@ -919,6 +924,7 @@ export function SettingsPanel() {
                 <Row icon="🔒" label="Privacy" onClick={() => setPage('privacy')} />
                  <Row icon="🎡" label="Rewards" value="Wheel · Achievements" onClick={() => setPage('rewards')} />
                 <Row icon="✨" label="Premium" value={me.premiumUntil > Date.now() ? 'Active' : ''} onClick={() => setPage('premium')} />
+                <Row icon="🎒" label="Gift Backpack" value="Your collection · Buy gifts" onClick={() => setPage('gifts')} />
                 <Row icon="🛍" label="Gift Market" onClick={() => setPage('market')} />
                 <Row icon="↩" label="Log out" danger onClick={() => confirm('Log out of Messenger?') && logout()} />
               </div>
