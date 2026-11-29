@@ -3,7 +3,7 @@ import { api, upload } from './api.js';
 import { useApp } from './ctx.js';
 import { Avatar, Switch, Collection, CoverDeco, GiftCard, LevelBadge, LevelBar, giftRarity } from './ui.jsx';
 import { beep, burst } from './fx.js';
-import { ACCENTS, SKINS, WALLPAPERS, DEFAULTS, getCustomWallpaper, setCustomWallpaper, clearCustomWallpaper } from './theme.js';
+import { ACCENTS, SKINS, WALLPAPERS, DEFAULTS, getCustomWallpaper, setCustomWallpaper, clearCustomWallpaper, tr } from './theme.js';
 import { keptCount, clearKept } from './kept.js';
 import { EmojiPicker } from './emoji.jsx';
 import { COVERS, PATTERN_EMOJI, TEMPLATES, coverStyle } from './cover.js';
@@ -889,7 +889,7 @@ export function SettingsPanel() {
         {page === 'rewards' && <RewardsPage back={back} />}
         {page === 'main' && (
           <>
-            <Header title="Settings" onBack={closeSettings} />
+            <Header title={tr('Settings','Настройки')} onBack={closeSettings} />
             <div className="s-body">
               <button className={'s-profile' + (me.cover ? ' has-cover' : '')} style={coverStyle(me.cover)} onClick={() => setPage('account')} aria-label="Edit profile">
                 <CoverDeco cover={me.cover} />
@@ -902,31 +902,31 @@ export function SettingsPanel() {
                 </div>
               </button>
               <section className="quick-preferences">
-                <div className="quick-preferences-head"><span>Language / Язык</span><small>Interface</small></div>
+                <div className="quick-preferences-head"><span>{tr('Interface language','Язык интерфейса')}</span></div>
                 <select aria-label="Interface language" value={settings.language || 'en'} onChange={e => updateSettings({ language: e.target.value })}>
                   <option value="en">English</option><option value="ru">Русский</option>
                 </select>
-                <div className="quick-preferences-head"><span>Quick controls</span><small>On this device</small></div>
+                <div className="quick-preferences-head"><span>{tr('Quick controls','Быстрые настройки')}</span><small>{tr('On this device','На этом устройстве')}</small></div>
                 <Toggle label="Message sounds" hint="Play a short sound for new messages" checked={settings.sound} onChange={(sound) => updateSettings({ sound })} />
                 <div className="quick-preferences-links">
-                  <button onClick={() => setPage('notifications')}>🔔 Notification settings <span>→</span></button>
-                  <button onClick={() => setPage('privacy')}>🔒 Privacy controls <span>→</span></button>
-                  <button onClick={() => setPage('appearance')}>🎨 Personalize appearance <span>→</span></button>
+                  <button onClick={() => setPage('notifications')}>🔔 {tr('Notification settings','Уведомления')} <span>→</span></button>
+                  <button onClick={() => setPage('privacy')}>🔒 {tr('Privacy controls','Конфиденциальность')} <span>→</span></button>
+                  <button onClick={() => setPage('appearance')}>🎨 {tr('Personalize appearance','Оформление')} <span>→</span></button>
                 </div>
               </section>
               <div className="s-list">
-                <Row icon="👤" label="My Account" onClick={() => setPage('account')} />
-                <Row icon="🤖" label="Assistant" onClick={() => setPage('ai')} />
+                <Row icon="👤" label={tr('My Account','Мой аккаунт')} onClick={() => setPage('account')} />
+                <Row icon="🤖" label={tr('Assistant','Помощник')} onClick={() => setPage('ai')} />
                 <Row icon="✨" label="Profile look (status, background, music)" onClick={() => setPage('look')} />
-                <Row icon="👥" label="Contacts" value={contacts.length ? String(contacts.length) : ''} onClick={() => setPage('contacts')} />
-                <Row icon="🎨" label="Appearance" onClick={() => setPage('appearance')} />
-                <Row icon="🔔" label="Notifications and Sounds" onClick={() => setPage('notifications')} />
-                <Row icon="🔒" label="Privacy" onClick={() => setPage('privacy')} />
+                <Row icon="👥" label={tr('Contacts','Контакты')} value={contacts.length ? String(contacts.length) : ''} onClick={() => setPage('contacts')} />
+                <Row icon="🎨" label={tr('Appearance','Внешний вид')} onClick={() => setPage('appearance')} />
+                <Row icon="🔔" label={tr('Notifications and Sounds','Уведомления и звуки')} onClick={() => setPage('notifications')} />
+                <Row icon="🔒" label={tr('Privacy','Конфиденциальность')} onClick={() => setPage('privacy')} />
                  <Row icon="🎡" label="Rewards" value="Wheel · Achievements" onClick={() => setPage('rewards')} />
                 <Row icon="✨" label="Premium" value={me.premiumUntil > Date.now() ? 'Active' : ''} onClick={() => setPage('premium')} />
-                <Row icon="🎒" label="Gift Backpack" value="Your collection · Buy gifts" onClick={() => setPage('gifts')} />
-                <Row icon="🛍" label="Gift Market" onClick={() => setPage('market')} />
-                <Row icon="↩" label="Log out" danger onClick={() => confirm('Log out of Messenger?') && logout()} />
+                <Row icon="🎒" label={tr('Gift Backpack','Рюкзак подарков')} value={tr('Your collection · Buy gifts','Коллекция · Покупка подарков')} onClick={() => setPage('gifts')} />
+                <Row icon="🛍" label={tr('Gift Market','Маркет подарков')} onClick={() => setPage('market')} />
+                <Row icon="↩" label={tr('Log out','Выйти')} danger onClick={() => confirm(tr('Log out of BlackMsg?','Выйти из BlackMsg?')) && logout()} />
               </div>
             </div>
           </>
