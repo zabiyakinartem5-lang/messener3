@@ -165,7 +165,7 @@ function Sidebar() {
     try { localStorage.setItem('messenger-pinned-chats', JSON.stringify(next)); } catch {}
     return next;
   });
-  const FILTERS = [['all', 'All'], ['pinned', '📌 Pinned'], ['favorites','⭐ Favorites'], ['unread', 'Unread'], ['people', 'People'], ['groups', 'Groups'], ['channels', 'Channels'], ...folders.map(x=>['folder:'+x.id,'📁 '+x.name])];
+  const FILTERS = [['all', tr('All','Все')], ['pinned', '📌 '+tr('Pinned','Закреплённые')], ['favorites','⭐ '+tr('Favorites','Избранное')], ['unread',tr('Unread','Непрочитанные')], ['people',tr('People','Люди')], ['groups',tr('Groups','Группы')], ['channels',tr('Channels','Каналы')], ...folders.map(x=>['folder:'+x.id,'📁 '+x.name])];
   const matches = (c, f) => f === 'all' || (f === 'pinned' && pinned.includes(c.id)) || (f === 'favorites' && !!chatPrefs[c.id]?.favorite) || (f === 'unread' && c.unread > 0) || (f === 'people' && c.type === 'private') || (f === 'groups' && c.type === 'group') || (f === 'channels' && c.type === 'channel') || (f.startsWith('folder:') && String(chatPrefs[c.id]?.folderId)===f.slice(7));
   const shownChats = chats.filter((c) => matches(c, filter)).sort((a, b) => Number(pinned.includes(b.id)) - Number(pinned.includes(a.id)));
   return (
@@ -185,13 +185,13 @@ function Sidebar() {
                 <button onClick={() => { setMenu(false); setModal({ t: 'new', kind: 'group' }); }}>{'👥 '+tr('New group','Новая группа')}</button>
                 <button onClick={() => { setMenu(false); setModal({ t: 'new', kind: 'channel' }); }}>{'📢 '+tr('New channel','Новый канал')}</button>
                 <button onClick={() => { setMenu(false); openSettings('contacts'); }}>{'👥 '+tr('Contacts','Контакты')}</button>
-                <button onClick={() => { setMenu(false); openSettings('gifts'); }}>🎒 Gift Backpack</button>
+                <button onClick={() => { setMenu(false); openSettings('gifts'); }}>{'🎒 '+tr('Gift Backpack','Рюкзак подарков')}</button>
                 <button onClick={() => { setMenu(false); openSettings('market'); }}>{'🛍 '+tr('Gift Market','Маркет подарков')}</button>
-                <button onClick={() => { setMenu(false); openSettings('rewards'); }}>🎡 Rewards</button>
+                <button onClick={() => { setMenu(false); openSettings('rewards'); }}>{'🎡 '+tr('Rewards','Награды')}</button>
                 {me.isAdmin && <button onClick={() => { setMenu(false); setModal({ t: 'admin' }); }}>🛡 Admin panel</button>}
-                <button onClick={() => { setMenu(false); setModal({t:'privacy'}); }}>🛡 Privacy</button>
-                <button onClick={() => { setMenu(false); setModal({t:'devices'}); }}>💻 Devices</button>
-                <button onClick={() => { setMenu(false); setModal({t:'qr-profile'}); }}>▦ Share profile QR</button>
+                <button onClick={() => { setMenu(false); setModal({t:'privacy'}); }}>{'🛡 '+tr('Privacy','Конфиденциальность')}</button>
+                <button onClick={() => { setMenu(false); setModal({t:'devices'}); }}>{'💻 '+tr('Devices','Устройства')}</button>
+                <button onClick={() => { setMenu(false); setModal({t:'qr-profile'}); }}>{'▦ '+tr('Share profile QR','QR-код профиля')}</button>
                 <button onClick={() => { const on=settings.quietUntil>Date.now(); updateSettings({quietUntil:on?0:Date.now()+8*3600000});setMenu(false);toast(on?'Quiet mode off':'Quiet mode on for 8 hours'); }}>🌙 {settings.quietUntil>Date.now()?'Turn off quiet mode':'Quiet mode · 8 hours'}</button>
                 <button onClick={() => { setMenu(false); openSettings('main'); }}>{'⚙️ '+tr('Settings','Настройки')}</button>
               </div>
@@ -200,7 +200,7 @@ function Sidebar() {
         </div>
         <input className="search" placeholder={tr('Search','Поиск')} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
         <button className={'ghost-btn' + (me.ghost ? ' on' : '')} onClick={toggleGhost} aria-pressed={!!me.ghost} aria-label="Ghost mode" title={me.ghost ? 'Ghost mode is on: you are invisible' : 'Turn on ghost mode'}>👻</button>
-        <button className="stars-pill" onClick={() => openSettings('gifts')} title="Your Stars balance">⭐ {me.stars}</button>
+        <button className="stars-pill" onClick={() => openSettings('gifts')} title={tr('Your Stars balance','Баланс звёзд')}>⭐ {me.stars}</button>
       </div>
       {!q.trim() && <div className="folder-actions"><button onClick={async()=>{const name=prompt('Folder name');if(!name?.trim())return;try{const f=await api('POST','/chat-folders',{name:name.trim()});refreshChatPrefs();setFilter('folder:'+f.id);}catch(e){toast(e.message);}}}>＋ New folder</button>{filter.startsWith('folder:')&&<button onClick={async()=>{const id=Number(filter.slice(7));if(confirm('Delete this folder? Chats will remain.')){try{await api('DELETE','/chat-folders/'+id);setFilter('all');refreshChatPrefs();}catch(e){toast(e.message);}}}}>Delete folder</button>}</div>}
       {!q.trim() && chats.length > 0 && (
@@ -646,7 +646,7 @@ function GiftShop({ chatId, self, modal = {} }) {
   const shown = visibleCatalog.filter((g) => tier === 'all' || g.rarity === tier).sort((a, b) =>
     sort === 'cheap' ? a.yourPrice - b.yourPrice : sort === 'rich' ? b.yourPrice - a.yourPrice : (TIER_ORDER.indexOf(a.rarity) - TIER_ORDER.indexOf(b.rarity)) || a.yourPrice - b.yourPrice);
   return (
-    <Modal title={self ? 'Buy a gift for yourself' : 'Send a gift to ' + (chat?.title || '')} onClose={() => setModal(null)} wide>
+    <Modal title={self ? tr('Buy a gift for yourself','Купить подарок себе') : tr('Send a gift to','Отправить подарок:') + ' ' + (chat?.title || '')} onClose={() => setModal(null)} wide>
       <div className="balance">{tr('Your balance:','Ваш баланс:')} <b>⭐ {me.stars}</b></div>
       {err && !sel && <div className="error small" role="alert">{err} <button className="link" onClick={() => api('GET','/gifts/catalog').then(setCat).catch(e=>setErr(e.message))}>{tr('Retry','Повторить')}</button></div>}
       {!cat.length && !err && <div className="muted">{tr('Loading gifts…','Загружаем подарки…')}</div>}
