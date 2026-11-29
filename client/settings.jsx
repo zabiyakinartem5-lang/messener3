@@ -688,100 +688,169 @@ function GiftUpgradeStudio({ back }) {
 
 function GiftVault({ userId }) {
   const { me, setMe, setModal, toast } = useApp();
-  const [gifts,setGifts]=useState(null);
-  const [listings,setListings]=useState([]);
-  const [loadError,setLoadError]=useState('');
-  const [loading,setLoading]=useState(false);
-  const [filter,setFilter]=useState('all');
-  const [busy,setBusy]=useState({});
-  async function load(){
-    setLoading(true);setLoadError('');
-    try{
-      const owned=await api('GET',`/users/${userId}/gifts`);
-      setGifts(Array.isArray(owned)?owned:[]);
-      try { const market=await api('GET','/market?mine=1'); setListings(Array.isArray(market)?market:[]); }
-      catch { setListings([]); }
-    }catch(e){setLoadError(e.message||'Не удалось загрузить подарки');}
-    finally {setLoading(false);}
+  const [gifts, setGifts] = useState(null);
+  const [listings, setListings] = useState([]);
+  const [loadError, setLoadError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const [busy, setBusy] = useState({});
+  const listingByGift = new Map((listings || []).filter(x => x?.gift?.id).map(x => [x.gift.id, x]));
+
+  async function load() {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const owned = await api('GET', `/users/${userId}/gifts`);
+      setGifts(Array.isArray(owned) ? owned.filter(g => g && g.id && g.type) : []);
+      try {
+        const market = await api('GET', '/market?mine=1');
+        setListings(Array.isArray(market) ? market : []);
+      } catch {
+        setListings([]);
+      }
+    } catch (e) {
+      setLoadError(e.message || 'Не удалось загрузить подарки');
+    } finally {
+      setLoading(false);
+    }
   }
-  useEffect(()=>{
+
+  useEffect(() => {
     load();
-    const refresh=()=>load();
-    window.addEventListener('gift-collection-updated',refresh);
-    return()=>window.removeEventListener('gift-collection-updated',refresh);
-  },[userId]);
-  const listingByGift=new Map(listings.map(x=>[x.gift.id,x]));
-  const list=(gifts||[]).filter(g=>filter==='favorites'?g.favorite:filter==='hidden'?g.hidden:filter==='market'?listingByGift.has(g.id):!g.hidden);
-  function renderGift(g){
-    const listing=listingByGift.get(g.id);const rarity=giftRarity(g);
-    return <div className="gift-vault-item backpack-item" key={g.id}>
-      <button className="gift-vault-open" onClick={()=>setModal({t:'gift',gift:g})}><GiftCard gift={g}/></button>
-      <div className="backpack-item-meta"><span className={'studio-rarity rarity-'+(rarity?.id||'common')}>{rarity?.icon||'🎁'} {rarity?.label||'Common'}</span>{listing&&<b className="listed-price">⭐ {listing.price.toLocaleString()}</b>}</div>
-      <div className="gift-vault-actions">
-        <button disabled={!!busy[g.id]} className={g.favorite?'active':''} title="Favorite" onClick={()=>change(g,{favorite:!g.favorite})}>{g.favorite?'♥':'♡'}</button>
-        <button disabled={!!busy[g.id]} title={g.hidden?'Unhide':'Hide'} onClick={()=>change(g,{hidden:!g.hidden})}>{g.hidden?'◉':'⊘'}</button>
-        {listing?<button disabled={!!busy[g.id]} className="sell" onClick={()=>unlist(g)}>Remove listing</button>:<button disabled={!!busy[g.id]} className="sell" onClick={()=>listForMarket(g)}>＋ Market</button>}
-        {!listing&&!g.hidden&&<button disabled={!!busy[g.id]} className="backpack-quick-sell" title="Sell to system for fixed price" onClick={()=>sell(g)}>⭐ Sell</button>}
+    const refresh = () => load();
+    window.addEventListener('gift-collection-updated', refresh);
+    return () => window.removeEventListener('gift-collection-updated', refresh);
+  }, [userId]);
+
+  const list = (gifts || []).filter(g =>
+    filter === 'favorites' ? !!g.favorite :
+    filter === 'hidden' ? !!g.hidden :
+    filter === 'market' ? listingByGift.has(g.id) : !g.hidden
+  );
+
+  function renderGift(g) {
+    const listing = listingByGift.get(g.id);
+    const rarity = giftRarity(g);
+    return (
+      <div className="gift-vault-item backpack-item" key={g.id}>
+        <button className="gift-vault-open" onClick={() => setModal({ t: 'gift', gift: g })}>
+          <GiftCard gift={g} />
+        </button>
+        <div className="backpack-item-meta">
+          <span className={'studio-rarity rarity-' + (rarity?.id || 'common')}>{rarity?.icon || '🎁'} {rarity?.label || 'Common'}</span>
+          {listing && <b className="listed-price">⭐ {Number(listing.price || 0).toLocaleString()}</b>}
+        </div>
+        <div className="gift-vault-actions">
+          <button disabled={!!busy[g.id]} className={g.favorite ? 'active' : ''} title="Favorite" onClick={() => change(g, { favorite: !g.favorite })}>{g.favorite ? '♥' : '♡'}</button>
+          <button disabled={!!busy[g.id]} title={g.hidden ? 'Unhide' : 'Hide'} onClick={() => change(g, { hidden: !g.hidden })}>{g.hidden ? '◉' : '⊘'}</button>
+          {listing
+            ? <button disabled={!!busy[g.id]} className="sell" onClick={() => unlist(g)}>Remove listing</button>
+            : <button disabled={!!busy[g.id]} className="sell" onClick={() => listForMarket(g)}>＋ Market</button>}
+          {!listing && !g.hidden && <button disabled={!!busy[g.id]} className="backpack-quick-sell" title="Sell to system for fixed price" onClick={() => sell(g)}>⭐ Sell</button>}
+        </div>
       </div>
-    </div>;
+    );
   }
-  async function change(g,patch){
-    setBusy(v=>({...v,[g.id]:true}));
-    try{const r=await api('PATCH',`/gifts/${g.id}/collection`,patch);setGifts(old=>old.map(x=>x.id===g.id?r:x));}
-    catch(e){toast(e.message);}finally{setBusy(v=>({...v,[g.id]:false}));}
+
+  async function change(g, patch) {
+    setBusy(v => ({ ...v, [g.id]: true }));
+    try {
+      const updated = await api('PATCH', `/gifts/${g.id}/collection`, patch);
+      setGifts(old => (old || []).map(x => x.id === g.id ? updated : x));
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      setBusy(v => ({ ...v, [g.id]: false }));
+    }
   }
-  async function listForMarket(g){
-    const suggested=Math.max(1,Math.floor(g.type.price*(g.upgraded?1.5:1)));
-    const raw=prompt('Set your asking price in Stars for '+g.type.name,String(suggested));
-    if(raw===null)return;
-    const price=Number(raw);
-    if(!Number.isSafeInteger(price)||price<1||price>10000000){toast('Enter a valid whole-number price');return;}
-    setBusy(v=>({...v,[g.id]:true}));
-    try{await api('POST','/market/list',{giftId:g.id,price});toast('Gift listed in the Market');await load();}
-    catch(e){toast(e.message);}finally{setBusy(v=>({...v,[g.id]:false}));}
+
+  async function listForMarket(g) {
+    const suggested = Math.max(1, Math.floor(Number(g.type.price || 1) * (g.upgraded ? 1.5 : 1)));
+    const raw = prompt('Set your asking price in Stars for ' + g.type.name, String(suggested));
+    if (raw === null) return;
+    const price = Number(raw);
+    if (!Number.isSafeInteger(price) || price < 1 || price > 10000000) {
+      toast('Enter a valid whole-number price');
+      return;
+    }
+    setBusy(v => ({ ...v, [g.id]: true }));
+    try {
+      await api('POST', '/market/list', { giftId: g.id, price });
+      toast('Gift listed in the Market');
+      await load();
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      setBusy(v => ({ ...v, [g.id]: false }));
+    }
   }
-  async function unlist(g){
-    const listing=listingByGift.get(g.id);if(!listing)return;
-    setBusy(v=>({...v,[g.id]:true}));
-    try{await api('DELETE','/market/list/'+listing.id);toast('Listing removed');await load();}
-    catch(e){toast(e.message);}finally{setBusy(v=>({...v,[g.id]:false}));}
+
+  async function unlist(g) {
+    const listing = listingByGift.get(g.id);
+    if (!listing) return;
+    setBusy(v => ({ ...v, [g.id]: true }));
+    try {
+      await api('DELETE', '/market/list/' + listing.id);
+      toast('Listing removed');
+      await load();
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      setBusy(v => ({ ...v, [g.id]: false }));
+    }
   }
-  async function sell(g){
-    const price=g.upgraded?Math.max(1,Math.floor(g.type.price*.8)):Math.max(1,Math.floor(g.type.price*.5));
-    if(!confirm(`Sell ${g.type.name} to the system for ⭐ ${price}? This cannot be undone.`))return;
-    setBusy(v=>({...v,[g.id]:true}));
-    try{const r=await api('POST',`/gifts/${g.id}/sell`);setMe({...me,stars:r.stars});setGifts(old=>old.filter(x=>x.id!==g.id));toast(`Sold for ⭐ ${r.soldPrice}`);}
-    catch(e){toast(e.message);}finally{setBusy(v=>({...v,[g.id]:false}));}
+
+  async function sell(g) {
+    const price = g.upgraded
+      ? Math.max(1, Math.floor(Number(g.type.price || 1) * .8))
+      : Math.max(1, Math.floor(Number(g.type.price || 1) * .5));
+    if (!confirm(`Sell ${g.type.name} to the system for ⭐ ${price}? This cannot be undone.`)) return;
+    setBusy(v => ({ ...v, [g.id]: true }));
+    try {
+      const result = await api('POST', `/gifts/${g.id}/sell`);
+      setMe(current => ({ ...current, stars: result.stars }));
+      setGifts(old => (old || []).filter(x => x.id !== g.id));
+      toast(`Sold for ⭐ ${result.soldPrice}`);
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      setBusy(v => ({ ...v, [g.id]: false }));
+    }
   }
-  const rarityCount=(gifts||[]).filter(g=>!g.hidden&&['legendary','mythic'].includes(giftRarity(g)?.id)).length;
-  const groupedIds=new Set(setGroups.flatMap(([,items])=>items.map(g=>g.id)));
-  return <div className="gift-vault liquid-glass">
-    <div className="backpack-hero glass-panel">
-      <div className="backpack-icon">🎒</div>
-      <div><b>{tr('Gift Backpack','Рюкзак подарков')}</b><small>{tr('Your personal collection','Твоя коллекция')} · {gifts?.length||0} {tr('gifts','подарков')}</small></div>
-      <div className="backpack-count"><strong>{(gifts||[]).filter(g=>!g.hidden).length}</strong><small>visible</small></div>
+
+  const rarityCount = (gifts || []).filter(g => !g.hidden && ['legendary', 'mythic'].includes(giftRarity(g)?.id)).length;
+  return (
+    <div className="gift-vault liquid-glass">
+      <div className="backpack-hero glass-panel">
+        <div className="backpack-icon">🎒</div>
+        <div><b>{tr('Gift Backpack', 'Рюкзак подарков')}</b><small>{tr('Your personal collection', 'Твоя коллекция')} · {gifts?.length || 0} {tr('gifts', 'подарков')}</small></div>
+        <div className="backpack-count"><strong>{(gifts || []).filter(g => !g.hidden).length}</strong><small>visible</small></div>
+      </div>
+      <div className="backpack-stats">
+        <span>♥ {(gifts || []).filter(g => g.favorite).length} favorites</span>
+        <span>✦ {rarityCount} top rarity</span>
+        <span>🏷 {listings.length} on market</span>
+      </div>
+      <div className="gift-vault-tabs glass-panel">
+        {[
+          ['all', '🎁 All'],
+          ['favorites', '♥ Favorites'],
+          ['hidden', '◉ Hidden'],
+          ['market', '🏷 On market']
+        ].map(([id, label]) => <button key={id} className={filter === id ? 'on' : ''} onClick={() => setFilter(id)}>{label}</button>)}
+      </div>
+      {loadError && <div className="error small" role="alert">{loadError} <button className="link" onClick={load}>Повторить</button></div>}
+      {loading && !gifts
+        ? <div className="muted">Загружаем рюкзак…</div>
+        : !gifts
+          ? <div className="upgrade-empty">Не удалось загрузить подарки. <button className="primary small" onClick={load}>Повторить</button></div>
+          : !list.length
+            ? <div className="upgrade-empty">{filter === 'all' ? 'Рюкзак пуст. Отправь или купи первый подарок!' : 'В этой категории пока нет подарков.'}</div>
+            : <div className="gift-vault-grid">{list.map(renderGift)}</div>}
     </div>
-    <div className="backpack-stats"><span>♥ {(gifts||[]).filter(g=>g.favorite).length} favorites</span><span>✦ {rarityCount} top rarity</span><span>🏷 {listings.length} on market</span></div>
-    <div className="gift-vault-tabs glass-panel">{[['all','🎁 All'],['favorites','♥ Favorites'],['hidden','◉ Hidden'],['market','🏷 On market']].map(([id,label])=><button key={id} className={filter===id?'on':''} onClick={()=>setFilter(id)}>{label}</button>)}</div>
-    {!gifts?<div className="muted">Opening your backpack…</div>:!list.length?<div className="upgrade-empty">Your backpack is empty. Send or buy your first gift!</div>:
-      <div className="gift-vault-grid">
-        {list.filter(g=>!groupedIds.has(g.id)||grouped.get(g.type.slug||g.type.id)?.[0].id===g.id).map(g=>{
-          const items=grouped.get(g.type.slug||g.type.id)||[];
-          if(items.length<4)return renderGift(g);
-          const isOpen=!!expanded[g.type.slug||g.type.id];
-          return <div className="gift-set-wrap" key={'set-'+g.type.id}>
-            <button className="gift-set-cell glass-panel" onClick={()=>setExpanded(v=>({...v,[g.type.slug||g.type.id]:!v}))} aria-expanded={isOpen}>
-              <span className="gift-set-count">{items.length}×</span>
-              <span className="gift-set-icons">{items.slice(0,4).map((x,i)=><i key={x.id} style={{'--set-i':i}}>{x.type.emoji}</i>)}{items.length>4&&<em>+{items.length-4}</em>}</span>
-              <b>{g.type.name}</b><small>Набор · {items.length} подарка</small><span className="gift-set-open">{isOpen?'Свернуть':'Открыть набор'}⌄</span>
-            </button>
-            {isOpen&&<div className="gift-set-expanded">{items.map(renderGift)}</div>}
-          </div>;
-        })}
-      </div>}
-    <small className="muted gift-vault-note">Набор собирается автоматически из 4+ одинаковых подарков. Внутри каждый подарок остаётся отдельным предметом.</small>
-  </div>;
+  );
 }
+
 function MarketPage({ back }) {
   const { me,setMe,toast }=useApp();
   const [rows,setRows]=useState(null);const [owned,setOwned]=useState([]);const [history,setHistory]=useState([]);
