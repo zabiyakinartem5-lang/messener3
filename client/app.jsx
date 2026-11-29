@@ -192,13 +192,8 @@ function Sidebar() {
                 <button onClick={() => { setMenu(false); setModal({ t: 'new', kind: 'channel' }); }}>{'📢 '+tr('New channel','Новый канал')}</button>
                 <button onClick={() => { setMenu(false); openSettings('contacts'); }}>{'👥 '+tr('Contacts','Контакты')}</button>
                 <button onClick={() => { setMenu(false); openSettings('gifts'); }}>{'🎒 '+tr('Gift Backpack','Рюкзак подарков')}</button>
-                <button onClick={() => { setMenu(false); openSettings('market'); }}>{'🛍 '+tr('Gift Market','Маркет подарков')}</button>
                 <button onClick={() => { setMenu(false); openSettings('rewards'); }}>{'🎡 '+tr('Rewards','Награды')}</button>
                 {me.isAdmin && <button onClick={() => { setMenu(false); setModal({ t: 'admin' }); }}>🛡 Admin panel</button>}
-                <button onClick={() => { setMenu(false); setModal({t:'privacy'}); }}>{'🛡 '+tr('Privacy','Конфиденциальность')}</button>
-                <button onClick={() => { setMenu(false); setModal({t:'devices'}); }}>{'💻 '+tr('Devices','Устройства')}</button>
-                <button onClick={() => { setMenu(false); setModal({t:'qr-profile'}); }}>{'▦ '+tr('Share profile QR','QR-код профиля')}</button>
-                <button onClick={() => { const on=settings.quietUntil>Date.now(); updateSettings({quietUntil:on?0:Date.now()+8*3600000});setMenu(false);toast(on?'Quiet mode off':'Quiet mode on for 8 hours'); }}>🌙 {settings.quietUntil>Date.now()?'Turn off quiet mode':'Quiet mode · 8 hours'}</button>
                 <button onClick={() => { setMenu(false); openSettings('main'); }}>{'⚙️ '+tr('Settings','Настройки')}</button>
               </div>
             </>
