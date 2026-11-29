@@ -15,7 +15,7 @@ import { AdminPanel } from './admin.jsx';
 import { loadSettings, saveSettings, applySettings, tr } from './theme.js';
 
 // product name comes from the server (APP_NAME), so the app can carry your own branding
-const APP = { name: document.title || 'Messenger' };
+const APP = { name: document.title || 'BlackMsg' };
 function useAppConfig() {
   const [c, setC] = useState({ appName: APP.name, regMode: 'open' });
   useEffect(() => { fetch('/api/config').then((r) => r.json()).then((x) => { APP.name = x.appName; document.title = x.appName; setC(x); }).catch(() => {}); }, []);
