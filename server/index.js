@@ -20,7 +20,7 @@ const MAX_TEXT = 4000;
 const getSetting = (k, d) => db.prepare('SELECT value FROM settings WHERE key=?').get(k)?.value ?? d;
 const setSetting = (k, v) => db.prepare('INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(k, String(v));
 const REG_MODES = ['open', 'invite', 'closed'];
-const APP_NAME = (process.env.APP_NAME || 'BlackMsg').slice(0, 30);
+const APP_NAME = 'BlackMsg';
 const isPremium = (u) => !!u && u.premium_until > Date.now();
 const premiumPrice = () => Math.max(1, Number(getSetting('premium_price', PREMIUM.defaultPrice)) || PREMIUM.defaultPrice);
 const giftPriceFor = (u, base) => (isPremium(u) ? Math.ceil(base * (100 - PREMIUM.discountPct) / 100) : base);
@@ -1924,7 +1924,6 @@ wss.on('connection', (ws) => {
   ws.on('close', () => {
     clearTimeout(authTimer);
     if (!userId) return;
-    for(const [roomKey,room] of voiceRooms){if(room.delete(userId)){for(const peer of room)sendTo(peer,{type:'voice:peer-left',chatId:Number(roomKey),userId});if(!room.size)voiceRooms.delete(roomKey);}}
     const set = sockets.get(userId);
     set?.delete(ws);
     if (!set || set.size === 0) {
